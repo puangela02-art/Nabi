@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦋 肯掐娜比們友情大考驗 🦋</title>
+    <style>
+        :root {
+            --primary-color: #a2d2ff;
+            --secondary-color: #ffafcc;
+            --bg-color: #f8f9fa;
+            --text-color: #495057;
+        }
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .quiz-container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: #bde0fe;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #adb5bd;
+            margin-bottom: 30px;
+        }
+        .question {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        .question.active {
+            display: block;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+        .option-btn {
+            background: #fff;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-size: 16px;
+        }
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: #f0f7ff;
+        }
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin-bottom: 30px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 3px;
+        }
+        #result-area {
+            display: none;
+            text-align: center;
+        }
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin: 20px 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-restart {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🦋 肯掐娜比們友情大考驗</h1>
+    <p class="subtitle">測測看誰才是群組裡的記憶大師！</p>
+    
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div id="quiz-content">
+        </div>
+
+    <div id="result-area">
+        <h2>測驗完成！</h2>
+        <div class="score" id="score-display">0 / 25</div>
+        <p id="feedback-text"></p>
+        <button class="btn-restart" onclick="location.reload()">再測一次</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "1. 綠島行前，鄒馨霈曾提醒大家要領現金，理由是？", o: ["島上沒有 ATM", "怕太多人把 ATM 的錢領完", "為了付共同基金 10000 元", "島上不能刷卡"], a: 1 },
+        { q: "2. 思瑜在地圖上標註綠島景點時發生什麼小插曲？", o: ["不會開共用權限", "不小心刪掉標記", "手機空間滿了", "連結點開全是日文"], a: 3 },
+        { q: "3. 蒲芳榆在記事本分享哪家綠島伴手禮，並說「不准下雨」？", o: ["綠島大哥", "饕海王", "監獄冰", "海草冰專賣店"], a: 1 },
+        { q: "4. 關於柯南展票價，蒲芳榆說她「最多只會買」多少錢？", o: ["898 元", "699 元", "599 元", "299 元"], a: 3 },
+        { q: "5. 蒲芳榆想把誰的柯南特典小卡換成赤井或服部？", o: ["柯南", "小蘭", "小哀", "基德"], a: 1 },
+        { q: "6. 三人拍拍貼機時，思瑜分享的影片挑戰什麼主題？", o: ["復古風", "電燈泡系列", "搞怪醜臉", "動漫角色"], a: 1 },
+        { q: "7. 藝文圖書館在 2023 年 5 月被形容人多得像？", o: ["菜市場", "明星簽名會", "跨年現場", "喪屍出沒"], a: 3 },
+        { q: "8. 思瑜打電話給別的事務所被砲轟，最後對方理虧時做了什麼？", o: ["瘋狂道歉", "尷尬大笑", "直接掛電話", "請喝飲料"], a: 2 },
+        { q: "9. 蒲芳榆在系辦工作時，曾當過什麼奇葩模特兒？", o: ["代課老師", "熱蠟除毛模特兒", "英文口說對手", "攝影模特兒"], a: 1 },
+        { q: "10. 思瑜曾幫教授處理什麼問題像在玩 RPG 任務？", o: ["找錢包", "找小狗", "找手機並解密碼", "找工具箱"], a: 2 },
+        { q: "11. 鄒馨霈剛入職新公司時，拿到的電腦有什麼問題？", o: ["螢幕黑白", "只有日文鍵盤", "沒有滑鼠", "開機要 10 分鐘"], a: 1 },
+        { q: "12. 思瑜抱怨的「考考哥」做了什麼被說是收割成果？", o: ["偷吃午餐", "拿她作品去報告並獲讚", "刪除她的名字", "叫她做私事"], a: 1 },
+        { q: "13. 蒲芳榆入職多久後覺得閒到很迷茫？", o: ["1 個月", "3 個月", "半年", "第一個禮拜"], a: 1 },
+        { q: "14. 鄒馨霈媽媽問她是不是不喜歡男的，是因為？", o: ["剪了短髮", "一直沒交男友", "房間貼女星海報", "說要獨身"], a: 1 },
+        { q: "15. 思瑜在 2023 年 5 月換新手機前是用什麼品牌？", o: ["Apple", "Samsung", "Sony", "OPPO"], a: 1 },
+        { q: "16. 承上題，換手機後思瑜為什麼懷疑「元智磁場有鬼」？", o: ["自動關機", "買到機王螢幕有問題", "沒訊號", "照片全黑"], a: 1 },
+        { q: "17. 鄒馨霈剪頭髮崩潰，除了太短還有什麼原因？", o: ["不對稱且被加價 1500", "染成綠色", "被剪成禿頭", "設計師在聊天"], a: 0 },
+        { q: "18. 剪完頭後的鄒馨霈發生了什麼生活困擾？", o: ["被搭訕", "門禁刷臉刷不過", "前男友認不出", "鄰居認錯人"], a: 1 },
+        { q: "19. 思瑜的新室友第一印象長得像哪種臉孔？", o: ["韓劇女主", "美劇亞洲臉孔", "迪士尼公主", "日雜模特兒"], a: 1 },
+        { q: "20. 思瑜抱怨家裡的兩個「糾察隊」是指？", o: ["準時與噪音", "垃圾與洗衣機", "浴室與廚房", "電費與冷氣"], a: 1 },
+        { q: "21. 思瑜糟糕約會去一中街，結果看到滿街的？", o: ["帥哥", "鐵捲門", "垃圾桶", "移工"], a: 1 },
+        { q: "22. 同上題，約會對象帶她去哪體驗「東南亞感覺」？", o: ["泰料店", "東協廣場", "機場", "越式洗頭"], a: 1 },
+        { q: "23. 鄒馨霈眼睛過敏是因為吃了什麼？", o: ["螃蟹", "芒果", "櫻桃", "奇異果"], a: 2 },
+        { q: "24. 思瑜提到被煙噴臉，是在討論哪位藝人的爭議？", o: ["Lisa", "Jennie", "Rose", "Jisoo"], a: 1 },
+        { q: "25. 2025 年底最後，大家討論的話題是？", o: ["去跨年", "想出國去北海道", "工作目標", "誰先結婚"], a: 1 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function initQuiz() {
+        const container = document.getElementById('quiz-content');
+        questions.forEach((item, index) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = `question ${index === 0 ? 'active' : ''}`;
+            qDiv.id = `q-${index}`;
+            
+            let optionsHtml = '';
+            item.o.forEach((opt, optIdx) => {
+                optionsHtml += `<button class="option-btn" onclick="handleAnswer(${index}, ${optIdx})">${opt}</button>`;
+            });
+
+            qDiv.innerHTML = `
+                <div class="question-text">${item.q}</div>
+                <div class="options">${optionsHtml}</div>
+            `;
+            container.appendChild(qDiv);
+        });
+    }
+
+    window.handleAnswer = function(qIdx, choice) {
+        if (choice === questions[qIdx].a) score++;
+        
+        document.getElementById(`q-${qIdx}`).classList.remove('active');
+        currentQuestion++;
+        
+        const progress = (currentQuestion / questions.length) * 100;
+        document.getElementById('progress').style.width = `${progress}%`;
+
+        if (currentQuestion < questions.length) {
+            document.getElementById(`q-${currentQuestion}`).classList.add('active');
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-content').style.display = 'none';
+        document.getElementById('progress').parentElement.style.display = 'none';
+        const resultArea = document.getElementById('result-area');
+        resultArea.style.display = 'block';
+        document.getElementById('score-display').innerText = `${score} / ${questions.length}`;
+        
+        let feedback = "";
+        if (score === 25) feedback = "滿分！你們絕對是真愛，肯掐娜比萬歲！🦋";
+        else if (score >= 20) feedback = "超強！大部分的事情你都記得耶！✨";
+        else if (score >= 15) feedback = "還不錯，但可能有些碎碎念你沒看喔～👻";
+        else feedback = "哎呀，該去重溫一下聊天記錄了啦！🤡";
+        document.getElementById('feedback-text').innerText = feedback;
+    }
+
+    initQuiz();
+</script>
+
+</body>
+</html>
